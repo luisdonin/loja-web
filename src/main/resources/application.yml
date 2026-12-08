@@ -1,0 +1,15 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: loja-web
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/ecommerce?replicaSet=rs0
+
+services:
+  produtos:
+    url: http://localhost:8081
+  cep:
+    url: http://localhost:8082
