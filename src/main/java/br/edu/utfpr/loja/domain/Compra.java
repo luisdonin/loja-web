@@ -19,6 +19,10 @@ public class Compra {
         return id;
     }
 
+    public void setId(String id) {
+        this.id = id;
+    }
+
     public List<ItemCompra> getItens() {
         return itens;
     }
