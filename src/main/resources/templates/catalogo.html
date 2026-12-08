@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Loja Web</title>
+    <style>
+        body { font-family: sans-serif; margin: 2rem; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ccc; padding: .5rem; text-align: left; }
+    </style>
+</head>
+<body>
+<h1>Catalogo de Produtos</h1>
+<table>
+    <thead>
+    <tr>
+        <th>Produto</th>
+        <th>Descricao</th>
+        <th>Preco</th>
+        <th>Estoque</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="produto : ${produtos}">
+        <td th:text="${produto.nome()}">nome</td>
+        <td th:text="${produto.descricao()}">descricao</td>
+        <td th:text="${produto.preco()}">preco</td>
+        <td th:text="${produto.estoque()}">estoque</td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
