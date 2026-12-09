@@ -2,32 +2,201 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Loja Web</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Loja Web | Catálogo</title>
     <style>
-        body { font-family: sans-serif; margin: 2rem; }
-        table { border-collapse: collapse; width: 100%; }
-        th, td { border: 1px solid #ccc; padding: .5rem; text-align: left; }
+        :root {
+            color-scheme: light;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #172033;
+            background: #f4f6fb;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; }
+        header { padding: 2rem max(1.25rem, calc((100% - 1120px) / 2)); background: #14213d; color: white; }
+        header h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); }
+        header p { margin: .5rem 0 0; color: #d3dcf1; }
+        main { width: min(1120px, calc(100% - 2.5rem)); margin: 2rem auto 4rem; }
+        section { margin-bottom: 2.5rem; }
+        h2 { margin: 0 0 1rem; font-size: 1.35rem; }
+        .form-card { padding: 1.25rem; border: 1px solid #dfe4ee; border-radius: 12px; background: white; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+        label { display: grid; gap: .4rem; font-size: .9rem; font-weight: 600; }
+        input { width: 100%; min-height: 2.65rem; padding: .6rem .7rem; border: 1px solid #bcc5d5; border-radius: 6px; font: inherit; }
+        input:focus { outline: 3px solid #b9d1ff; border-color: #315fbd; }
+        .form-actions, .product-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+        button { min-height: 2.5rem; padding: .55rem .9rem; border: 0; border-radius: 6px; background: #2456a6; color: white; font: inherit; font-weight: 650; cursor: pointer; }
+        button:hover { background: #183f80; }
+        button.secondary { background: #e8edf6; color: #172033; }
+        button.secondary:hover { background: #d9e1ef; }
+        button.danger { background: #a83232; }
+        button.danger:hover { background: #842626; }
+        button:focus-visible { outline: 3px solid #80aaff; outline-offset: 2px; }
+        .error { margin: 1rem 0 0; color: #a32121; }
+        .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+        .product { overflow: hidden; border: 1px solid #dfe4ee; border-radius: 12px; background: white; }
+        .product img { display: block; width: 100%; height: 170px; object-fit: cover; background: #e8edf6; }
+        .product-content { padding: 1rem; }
+        .product h3 { margin: 0 0 .7rem; font-size: 1.05rem; }
+        .price { margin: 0; font-size: 1.2rem; font-weight: 750; color: #183f80; }
+        .stock { margin: .35rem 0 0; color: #58647a; font-size: .9rem; }
+        .product-actions { margin-top: .9rem; }
+        .empty { grid-column: 1 / -1; padding: 1.5rem; border: 1px dashed #bcc5d5; border-radius: 10px; text-align: center; color: #58647a; }
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+            main { width: min(100% - 1.5rem, 1120px); margin-top: 1.25rem; }
+        }
     </style>
 </head>
 <body>
-<h1>Catalogo de Produtos</h1>
-<table>
-    <thead>
-    <tr>
-        <th>Produto</th>
-        <th>Descricao</th>
-        <th>Preco</th>
-        <th>Estoque</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="produto : ${produtos}">
-        <td th:text="${produto.nome()}">nome</td>
-        <td th:text="${produto.descricao()}">descricao</td>
-        <td th:text="${produto.preco()}">preco</td>
-        <td th:text="${produto.estoque()}">estoque</td>
-    </tr>
-    </tbody>
-</table>
+<header>
+    <h1>Loja Web</h1>
+    <p>Catálogo de produtos</p>
+</header>
+<main>
+    <section aria-labelledby="form-title">
+        <h2 id="form-title">Cadastrar produto</h2>
+        <div class="form-card">
+            <form id="produto-form">
+                <input id="produto-id" type="hidden">
+                <div class="form-grid">
+                    <label for="nome">Nome
+                        <input id="nome" name="nome" type="text" maxlength="120" required>
+                    </label>
+                    <label for="url-imagem">URL da imagem (opcional)
+                        <input id="url-imagem" name="urlImagem" type="url" maxlength="2048" placeholder="https://exemplo.com/imagem.jpg">
+                    </label>
+                    <label for="preco">Preço (R$)
+                        <input id="preco" name="preco" type="number" min="0.01" step="0.01" required>
+                    </label>
+                    <label for="estoque">Quantidade em estoque
+                        <input id="estoque" name="quantidadeEmEstoque" type="number" min="0" step="1" required>
+                    </label>
+                </div>
+                <div class="form-actions">
+                    <button id="salvar" type="submit">Cadastrar produto</button>
+                    <button id="cancelar" class="secondary" type="button" hidden>Cancelar edição</button>
+                </div>
+            </form>
+            <p id="mensagem" class="error" role="alert" hidden></p>
+        </div>
+    </section>
+
+    <section aria-labelledby="catalogo-title">
+        <h2 id="catalogo-title">Produtos</h2>
+        <div class="products">
+            <article class="product" th:each="produto : ${produtos}">
+                <img th:if="${!#strings.isEmpty(produto.urlImagem())}"
+                     th:src="${produto.urlImagem()}"
+                     th:alt="${produto.nome()}">
+                <div class="product-content">
+                    <h3 th:text="${produto.nome()}">Produto</h3>
+                    <p class="price" th:text="|R$ ${#numbers.formatDecimal(produto.preco(), 1, 'POINT', 2, 'COMMA')}|">R$ 0,00</p>
+                    <p class="stock" th:text="|Estoque: ${produto.quantidadeEmEstoque()}|">Estoque: 0</p>
+                    <div class="product-actions">
+                        <button class="secondary editar" type="button"
+                                th:attr="data-id=${produto.id()},data-nome=${produto.nome()},data-imagem=${produto.urlImagem()},data-preco=${produto.preco()},data-estoque=${produto.quantidadeEmEstoque()}">Editar</button>
+                        <button class="danger excluir" type="button"
+                                th:attr="data-id=${produto.id()},data-nome=${produto.nome()}">Excluir</button>
+                    </div>
+                </div>
+            </article>
+            <p class="empty" th:if="${#lists.isEmpty(produtos)}">Nenhum produto cadastrado. Use o formulário acima para começar.</p>
+        </div>
+    </section>
+</main>
+<script>
+    const form = document.getElementById("produto-form");
+    const idField = document.getElementById("produto-id");
+    const submitButton = document.getElementById("salvar");
+    const cancelButton = document.getElementById("cancelar");
+    const message = document.getElementById("mensagem");
+
+    function showError(text) {
+        message.textContent = text;
+        message.hidden = false;
+    }
+
+    function resetForm() {
+        form.reset();
+        idField.value = "";
+        submitButton.textContent = "Cadastrar produto";
+        cancelButton.hidden = true;
+        message.hidden = true;
+    }
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        message.hidden = true;
+        submitButton.disabled = true;
+
+        const id = idField.value;
+        const produto = {
+            nome: form.elements.nome.value,
+            urlImagem: form.elements.urlImagem.value,
+            preco: Number(form.elements.preco.value),
+            quantidadeEmEstoque: Number(form.elements.quantidadeEmEstoque.value)
+        };
+
+        try {
+            const response = await fetch(id ? `/api/produtos/${encodeURIComponent(id)}` : "/api/produtos", {
+                method: id ? "PUT" : "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(produto)
+            });
+            if (!response.ok) {
+                throw new Error(await response.text() || "Não foi possível salvar o produto.");
+            }
+            window.location.reload();
+        } catch (error) {
+            showError(error.message || "Não foi possível conectar à loja.");
+        } finally {
+            submitButton.disabled = false;
+        }
+    });
+
+    document.querySelectorAll(".editar").forEach((button) => {
+        button.addEventListener("click", () => {
+            idField.value = button.dataset.id;
+            form.elements.nome.value = button.dataset.nome;
+            form.elements.urlImagem.value = button.dataset.imagem || "";
+            form.elements.preco.value = button.dataset.preco;
+            form.elements.quantidadeEmEstoque.value = button.dataset.estoque;
+            submitButton.textContent = "Salvar alterações";
+            cancelButton.hidden = false;
+            message.hidden = true;
+            document.getElementById("form-title").textContent = "Editar produto";
+            form.elements.nome.focus();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    });
+
+    cancelButton.addEventListener("click", () => {
+        resetForm();
+        document.getElementById("form-title").textContent = "Cadastrar produto";
+    });
+
+    document.querySelectorAll(".excluir").forEach((button) => {
+        button.addEventListener("click", async () => {
+            if (!window.confirm(`Excluir o produto "${button.dataset.nome}"?`)) {
+                return;
+            }
+            message.hidden = true;
+            button.disabled = true;
+            try {
+                const response = await fetch(`/api/produtos/${encodeURIComponent(button.dataset.id)}`, {
+                    method: "DELETE"
+                });
+                if (!response.ok) {
+                    throw new Error(await response.text() || "Não foi possível excluir o produto.");
+                }
+                window.location.reload();
+            } catch (error) {
+                showError(error.message || "Não foi possível conectar à loja.");
+                button.disabled = false;
+            }
+        });
+    });
+</script>
 </body>
 </html>
