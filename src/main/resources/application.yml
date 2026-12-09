@@ -9,5 +9,4 @@ spring:
       uri: mongodb://localhost:27017/ecommerce?replicaSet=rs0
 
 loja:
-  produtos-url: http://localhost:8083
   cep-url: http://localhost:8082

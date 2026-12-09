@@ -1,8 +1,8 @@
 # loja-web
 
-Loja Web legada do Projeto Prático 2 (TSIN36B).
+Loja Web do Projeto Prático 2 (TSIN36B).
 
-Sistema síncrono, **sem suporte a comunicação assíncrona**: não conhece o RabbitMQ. Interage com os demais serviços apenas via REST (Produtos e CEP) e grava cada compra confirmada no MongoDB com status `AGUARDANDO_PAGAMENTO` — o Change Stream do Gerenciador de Eventos dá continuidade ao fluxo.
+Sistema síncrono, **sem suporte a comunicação assíncrona**: não conhece o RabbitMQ. Exibe um catálogo local de produtos, consulta endereços por CEP via REST e grava cada compra confirmada no MongoDB com status `AGUARDANDO_PAGAMENTO` — o Change Stream do Gerenciador de Eventos dá continuidade ao fluxo.
 
 ## Páginas e endpoints
 
