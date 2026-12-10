@@ -2,7 +2,7 @@
 
 Loja Web do Projeto Prático 2 (TSIN36B).
 
-Sistema síncrono, **sem suporte a comunicação assíncrona**: não conhece o RabbitMQ. Exibe e permite gerenciar produtos persistidos no MongoDB, consulta endereços por CEP via REST e grava cada compra confirmada no MongoDB com status `AGUARDANDO_PAGAMENTO` — o Change Stream do Gerenciador de Eventos dá continuidade ao fluxo. Na primeira execução, o catálogo vazio é preenchido com produtos de exemplo.
+Sistema síncrono, **sem suporte a comunicação assíncrona**: não conhece o RabbitMQ. Exibe e permite gerenciar produtos persistidos no MongoDB, consulta endereços por CEP via REST e grava cada compra confirmada no MongoDB com status `AGUARDANDO_PAGAMENTO` — o Change Stream do Gerenciador de Eventos dá continuidade ao fluxo. Na primeira execução, o catálogo vazio é preenchido com os produtos definidos em `src/main/resources/produtos.json`.
 
 ## Páginas e endpoints
 
